@@ -21,6 +21,7 @@ Item {
     property int selectedTask: -1
     property date today: new Date()
     property date date: today
+    readonly property var tabLabels: ["Daily", "Weekly", "Monthly"]
     readonly property string period: Periods.key(date, tab)
     readonly property bool currentPeriod: period === Periods.key(today, tab)
     readonly property var tasks: store.lists[period] || []
@@ -61,6 +62,34 @@ Item {
         if (tab === 2) return Qt.formatDate(first, "MMMM yyyy")
         const last = Periods.move(first, 0, 6)
         return Qt.formatDate(first, "MMM d") + " – " + Qt.formatDate(last, "MMM d, yyyy")
+    }
+
+    function selectTab(nextTab) {
+        if (tab === nextTab) return
+        tab = nextTab
+        date = today
+    }
+
+    function canMovePeriod(step) {
+        return tab !== 0 || Periods.canMoveDaily(date, today, step)
+    }
+
+    function movePeriod(step) {
+        if (canMovePeriod(step)) date = Periods.move(date, tab, step)
+    }
+
+    function handleNavigation(event) {
+        if (event.key !== Qt.Key_Left && event.key !== Qt.Key_Right) return
+        const step = event.key === Qt.Key_Left ? -1 : 1
+        if (event.modifiers === Qt.ControlModifier) {
+            movePeriod(step)
+        } else if (event.modifiers === Qt.AltModifier) {
+            if (!event.isAutoRepeat)
+                selectTab((tab + step + tabLabels.length) % tabLabels.length)
+        } else {
+            return
+        }
+        event.accepted = true
     }
 
     function addTask() {
@@ -184,6 +213,7 @@ Item {
         font.pixelSize: Commons.Style.font.body
         padding: root.unit
         opacity: enabled ? 1 : 0.35
+        Keys.onPressed: event => root.handleNavigation(event)
         background: Rectangle {
             radius: root.unit / 2
             color: action.checked || action.hovered || action.activeFocus
@@ -231,7 +261,7 @@ Item {
                     uniformCellSizes: true
                     Controls.ButtonGroup { id: tabs }
                     Repeater {
-                        model: ["Daily", "Weekly", "Monthly"]
+                        model: root.tabLabels
                         Action {
                             required property int index
                             required property string modelData
@@ -240,11 +270,7 @@ Item {
                             checkable: true
                             checked: root.tab === index
                             Controls.ButtonGroup.group: tabs
-                            onClicked: {
-                                if (root.tab === index) return
-                                root.tab = index
-                                root.date = root.today
-                            }
+                            onClicked: root.selectTab(index)
                         }
                     }
                 }
@@ -256,8 +282,8 @@ Item {
                     Action {
                         text: "‹"
                         Accessible.name: "Previous period"
-                        enabled: root.tab !== 0 || Periods.canMoveDaily(root.date, root.today, -1)
-                        onClicked: root.date = Periods.move(root.date, root.tab, -1)
+                        enabled: root.canMovePeriod(-1)
+                        onClicked: root.movePeriod(-1)
                     }
                     Item {
                         Layout.fillWidth: true
@@ -287,8 +313,8 @@ Item {
                     Action {
                         text: "›"
                         Accessible.name: "Next period"
-                        enabled: root.tab !== 0 || Periods.canMoveDaily(root.date, root.today, 1)
-                        onClicked: root.date = Periods.move(root.date, root.tab, 1)
+                        enabled: root.canMovePeriod(1)
+                        onClicked: root.movePeriod(1)
                     }
                 }
 
@@ -333,6 +359,7 @@ Item {
                             checked: row.taskDone
                             enabled: store.loaded
                             Accessible.name: row.taskTitle
+                            Keys.onPressed: event => root.handleNavigation(event)
                             nextCheckState: function() { return checkState }
                             onClicked: root.updateTask(row.index, row.taskTitle, !row.taskDone)
                             indicator: Rectangle {
@@ -430,6 +457,8 @@ Item {
                         root.handleUndo(event, canUndo)
                         if (event.accepted) return
                         if (text.length) return
+                        root.handleNavigation(event)
+                        if (event.accepted) return
                         if (event.key === Qt.Key_Up || event.key === Qt.Key_Down) {
                             root.moveSelection(event.key === Qt.Key_Up ? -1 : 1)
                             event.accepted = true

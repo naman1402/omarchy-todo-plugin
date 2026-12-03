@@ -26,6 +26,9 @@ The long-term intent is to publish the plugin in the Omarchy plugin marketplace.
 - Up and Down from the empty new-task field select tasks without entering their title
   editors. Enter toggles completion and Backspace deletes the selected task.
   The visible selection follows the keyboard after the list saves.
+- Ctrl+Left and Ctrl+Right move between periods. Alt+Left and Alt+Right cycle
+  tabs. These actions are available from the empty composer and buttons,
+  leaving native cursor movement available while editing titles or drafts.
 - Long task titles show their beginning and truncate the end until edited.
 - Ctrl+Z restores the last deleted task to its original period and position.
   Text fields keep their native undo while an edit can be undone.
