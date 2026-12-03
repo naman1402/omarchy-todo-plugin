@@ -339,6 +339,12 @@ Item {
                                 font: titleField.font
                                 color: row.titleColor
                             }
+                            Keys.onPressed: function(event) {
+                                // A held key can outlive the row it just deleted.
+                                if (event.key === Qt.Key_Backspace && event.isAutoRepeat
+                                    && text === row.modelData.title)
+                                    event.accepted = true
+                            }
                             onTextEdited: if (!text.trim()) root.deleteTask(row.index, false)
                             onEditingFinished: {
                                 const title = text.trim()
