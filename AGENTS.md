@@ -44,7 +44,8 @@ The long-term intent is to publish the plugin in the Omarchy plugin marketplace.
   keyboard focus. `TodoStore.qml` serializes the small local file atomically,
   and `Periods.js` handles local calendar arithmetic.
 - `README.md` has local install and manual smoke steps. Run
-  `node --test tests/periods.test.cjs` for calendar boundary coverage.
+  `node --test tests/periods.test.cjs` for calendar boundary coverage. The
+  GitHub Actions workflow runs the same tests and checks manifest entry files.
 - Verify runtime behavior after changing QML. On Omarchy 4.0.2, the overlay
   highlighted the current day, week, and month and stopped at Monday and
   Sunday. The live keyboard check covered adding, selecting, toggling,
