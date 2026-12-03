@@ -22,7 +22,7 @@ The long-term intent is to publish the plugin in the Omarchy plugin marketplace.
   edit, check off, and delete tasks. Enter submits a new task. Erasing a title
   removes the task and focuses the next row or the new-task field. The local
   JSON under XDG state survives closing the overlay or restarting the shell.
-- Up and Down from the new-task field select tasks without entering their title
+- Up and Down from the empty new-task field select tasks without entering their title
   editors. Enter toggles completion and Backspace deletes the selected task.
   The visible selection follows the keyboard after the list saves.
 - Long task titles show their beginning and truncate the end until edited.

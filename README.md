@@ -12,7 +12,7 @@ the next row, or to the new-task field if that was the last row.
 Escape or a click outside closes the panel.
 Each day, Monday–Sunday week, and month has a separate checklist.
 
-From the new-task field, Up selects the last task and Down selects the first.
+From the empty new-task field, Up selects the last task and Down selects the first.
 Use Up and Down to move the highlight, Enter to toggle completion, and
 Backspace to delete the selected task. Moving past the end of the list
 returns to the new-task field. Click a title to edit its text.

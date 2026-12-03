@@ -375,6 +375,7 @@ Item {
                     onTextEdited: root.selectedTask = -1
                     onAccepted: root.addTask()
                     Keys.onPressed: function(event) {
+                        if (text.length) return
                         if (event.key === Qt.Key_Up || event.key === Qt.Key_Down) {
                             root.moveSelection(event.key === Qt.Key_Up ? -1 : 1)
                             event.accepted = true
