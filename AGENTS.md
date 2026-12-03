@@ -14,7 +14,8 @@ The long-term intent is to publish the plugin in the Omarchy plugin marketplace.
   on the focused display. The shell owns the overlay lifecycle and a single
   instance owns task state. The layout uses Omarchy theme colors and square
   checkboxes. Escape or clicking outside closes the overlay.
-- Daily opens on today and labels each day by weekday. Weekly shows a
+- The Daily, Weekly, and Monthly tabs split the full header equally.
+  Daily opens on today and labels each day by weekday. Weekly shows a
   Monday–Sunday range. Monthly shows the month and year. Each tab has
   previous/next controls and highlights the current period. Daily navigation
   stops at Monday and Sunday of the current week.

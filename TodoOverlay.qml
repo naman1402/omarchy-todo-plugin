@@ -228,12 +228,14 @@ Item {
 
                 RowLayout {
                     Layout.fillWidth: true
+                    uniformCellSizes: true
                     Controls.ButtonGroup { id: tabs }
                     Repeater {
                         model: ["Daily", "Weekly", "Monthly"]
                         Action {
                             required property int index
                             required property string modelData
+                            Layout.fillWidth: true
                             text: modelData
                             checkable: true
                             checked: root.tab === index
@@ -245,7 +247,6 @@ Item {
                             }
                         }
                     }
-                    Item { Layout.fillWidth: true }
                 }
 
                 Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Qt.alpha(root.ink, 0.15) }
