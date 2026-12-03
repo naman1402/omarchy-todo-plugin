@@ -24,6 +24,8 @@ The long-term intent is to publish the plugin in the Omarchy plugin marketplace.
   JSON under XDG state survives closing the overlay or restarting the shell.
 - Up and Down from the new-task field select tasks without entering their title
   editors. Enter toggles completion and Backspace deletes the selected task.
+  The visible selection follows the keyboard after the list saves.
+- Long task titles show their beginning and truncate the end until edited.
 - Recurrence, carry-over, and synchronization are later design questions.
 - Commit at meaningful milestones and update this file as behavior and
   verification change.

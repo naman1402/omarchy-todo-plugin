@@ -25,6 +25,7 @@ Item {
     readonly property color ink: Commons.Color.menu.text
     readonly property color quiet: Qt.alpha(ink, 0.65)
     readonly property int unit: Commons.Style.space(8)
+    onSelectedTaskChanged: syncSelection()
     onPeriodChanged: {
         selectedTask = -1
         list.positionViewAtBeginning()
@@ -83,6 +84,11 @@ Item {
 
     function selectTask(index) {
         selectedTask = index >= 0 && index < tasks.length ? index : -1
+    }
+
+    function syncSelection() {
+        if (!list) return
+        list.currentIndex = selectedTask
         if (selectedTask >= 0) list.positionViewAtIndex(selectedTask, ListView.Contain)
     }
 
@@ -246,7 +252,9 @@ Item {
                     Layout.fillHeight: true
                     clip: true
                     model: root.tasks
-                    currentIndex: root.selectedTask
+                    currentIndex: -1
+                    // Replacing the task array resets ListView's current index.
+                    onModelChanged: Qt.callLater(root.syncSelection)
                     highlightMoveDuration: 0
                     highlightResizeDuration: 0
                     highlight: Rectangle {
@@ -270,6 +278,7 @@ Item {
                         id: row
                         required property int index
                         required property var modelData
+                        readonly property color titleColor: modelData.done ? root.quiet : root.ink
                         width: list.width - root.unit
                         spacing: root.unit
                         function focusTitle() { titleField.forceActiveFocus() }
@@ -303,17 +312,32 @@ Item {
                         Controls.TextField {
                             id: titleField
                             Layout.fillWidth: true
+                            Layout.minimumWidth: 0
                             text: row.modelData.title
-                            color: row.modelData.done ? root.quiet : root.ink
+                            color: activeFocus ? row.titleColor : "transparent"
                             font.family: Commons.Style.font.family
                             font.pixelSize: Commons.Style.font.body
                             font.strikeout: row.modelData.done
                             readOnly: !store.writable
+                            autoScroll: activeFocus
+                            clip: true
                             Accessible.name: "Edit task"
                             selectByMouse: true
                             background: Rectangle {
                                 radius: root.unit / 2
                                 color: titleField.activeFocus ? Commons.Color.menu.selectedBackground : "transparent"
+                            }
+                            Text {
+                                anchors.fill: parent
+                                anchors.leftMargin: titleField.leftPadding
+                                anchors.rightMargin: titleField.rightPadding
+                                verticalAlignment: Text.AlignVCenter
+                                visible: !titleField.activeFocus
+                                text: row.modelData.title
+                                textFormat: Text.PlainText
+                                elide: Text.ElideRight
+                                font: titleField.font
+                                color: row.titleColor
                             }
                             onTextEdited: if (!text.trim()) root.deleteTask(row.index, false)
                             onEditingFinished: {
