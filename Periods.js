@@ -22,3 +22,7 @@ function key(date, tab) {
     const number = String(day.getDate()).padStart(2, "0")
     return ["daily", "weekly", "monthly"][tab] + ":" + day.getFullYear() + "-" + month + "-" + number
 }
+
+function canMoveDaily(date, today, step) {
+    return key(move(date, 0, step), 1) === key(today, 1)
+}

@@ -16,19 +16,25 @@ Item {
     property int tab: 0
     property bool adding: false
     property var deletion: null
+    property int selectedTask: -1
     property date today: new Date()
     property date date: today
     readonly property string period: Periods.key(date, tab)
+    readonly property bool currentPeriod: period === Periods.key(today, tab)
     readonly property var tasks: store.lists[period] || []
     readonly property color ink: Commons.Color.menu.text
     readonly property color quiet: Qt.alpha(ink, 0.65)
     readonly property int unit: Commons.Style.space(8)
-    onPeriodChanged: list.positionViewAtBeginning()
+    onPeriodChanged: {
+        selectedTask = -1
+        list.positionViewAtBeginning()
+    }
 
     function open() {
         today = new Date()
         date = today
         tab = 0
+        selectedTask = -1
         const monitor = Hyprland.focusedMonitor
         output = Quickshell.screens.find(screen => monitor && screen.name === monitor.name)
             || Quickshell.screens[0] || null
@@ -67,16 +73,31 @@ Item {
         store.save(period, next)
     }
 
-    function deleteTask(index) {
+    function deleteTask(index, viaKeyboard) {
         if (!store.writable) return
         const next = tasks.slice()
         next.splice(index, 1)
-        deletion = { index: index, period: period }
+        deletion = { index: index, period: period, viaKeyboard: viaKeyboard }
         store.save(period, next)
     }
 
-    function focusAfterDelete(index, savedPeriod) {
-        if (!opened || period !== savedPeriod) return
+    function selectTask(index) {
+        selectedTask = index >= 0 && index < tasks.length ? index : -1
+        if (selectedTask >= 0) list.positionViewAtIndex(selectedTask, ListView.Contain)
+    }
+
+    function moveSelection(step) {
+        if (selectedTask < 0) selectTask(step < 0 ? tasks.length - 1 : 0)
+        else selectTask(selectedTask + step)
+    }
+
+    function focusAfterDelete(deleted) {
+        if (!opened || period !== deleted.period) return
+        const index = deleted.index
+        if (deleted.viaKeyboard) {
+            if (composer.activeFocus) selectTask(index)
+            return
+        }
         if (index >= tasks.length) {
             composer.forceActiveFocus()
             return
@@ -96,7 +117,7 @@ Item {
             root.adding = false
             if (root.deletion) {
                 const deleted = root.deletion
-                Qt.callLater(() => root.focusAfterDelete(deleted.index, deleted.period))
+                Qt.callLater(() => root.focusAfterDelete(deleted))
             }
         }
         onPendingChanged: {
@@ -111,6 +132,7 @@ Item {
         font.family: Commons.Style.font.family
         font.pixelSize: Commons.Style.font.body
         padding: root.unit
+        opacity: enabled ? 1 : 0.35
         background: Rectangle {
             radius: root.unit / 2
             color: action.checked || action.hovered || action.activeFocus
@@ -182,21 +204,38 @@ Item {
                     Action {
                         text: "‹"
                         Accessible.name: "Previous period"
+                        enabled: root.tab !== 0 || Periods.canMoveDaily(root.date, root.today, -1)
                         onClicked: root.date = Periods.move(root.date, root.tab, -1)
                     }
-                    Text {
+                    Item {
                         Layout.fillWidth: true
-                        text: root.periodTitle()
-                        color: root.ink
-                        font.family: Commons.Style.font.family
-                        font.pixelSize: Commons.Style.font.title
-                        font.bold: true
-                        elide: Text.ElideRight
-                        horizontalAlignment: Text.AlignHCenter
+                        implicitHeight: heading.implicitHeight + root.unit
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: Math.min(parent.width, heading.implicitWidth + root.unit * 2)
+                            height: parent.height
+                            radius: root.unit / 2
+                            color: Qt.alpha(Commons.Color.accent, 0.14)
+                            border.color: Qt.alpha(Commons.Color.accent, 0.5)
+                            visible: root.currentPeriod
+                        }
+                        Text {
+                            id: heading
+                            anchors.centerIn: parent
+                            width: Math.min(implicitWidth, parent.width)
+                            text: root.periodTitle()
+                            Accessible.name: root.currentPeriod ? text + ", current period" : text
+                            color: root.currentPeriod ? Commons.Color.accent : root.ink
+                            font.family: Commons.Style.font.family
+                            font.pixelSize: Commons.Style.font.title
+                            font.bold: true
+                            elide: Text.ElideRight
+                        }
                     }
                     Action {
                         text: "›"
                         Accessible.name: "Next period"
+                        enabled: root.tab !== 0 || Periods.canMoveDaily(root.date, root.today, 1)
                         onClicked: root.date = Periods.move(root.date, root.tab, 1)
                     }
                 }
@@ -207,6 +246,15 @@ Item {
                     Layout.fillHeight: true
                     clip: true
                     model: root.tasks
+                    currentIndex: root.selectedTask
+                    highlightMoveDuration: 0
+                    highlightResizeDuration: 0
+                    highlight: Rectangle {
+                        radius: root.unit / 2
+                        color: Qt.alpha(Commons.Color.accent, 0.14)
+                        border.color: Qt.alpha(Commons.Color.accent, 0.5)
+                        visible: composer.activeFocus && root.selectedTask >= 0
+                    }
                     Controls.ScrollBar.vertical: Controls.ScrollBar {}
 
                     Text {
@@ -267,7 +315,7 @@ Item {
                                 radius: root.unit / 2
                                 color: titleField.activeFocus ? Commons.Color.menu.selectedBackground : "transparent"
                             }
-                            onTextEdited: if (!text.trim()) root.deleteTask(row.index)
+                            onTextEdited: if (!text.trim()) root.deleteTask(row.index, false)
                             onEditingFinished: {
                                 const title = text.trim()
                                 if (title && title !== row.modelData.title)
@@ -291,14 +339,33 @@ Item {
                     id: composer
                     Layout.fillWidth: true
                     placeholderText: "Add a task…"
-                    Accessible.name: "New task"
+                    Accessible.name: root.tasks[root.selectedTask]
+                        ? "Selected task: " + root.tasks[root.selectedTask].title : "New task"
                     readOnly: !store.writable
                     color: root.ink
                     placeholderTextColor: root.quiet
                     font.family: Commons.Style.font.family
                     font.pixelSize: Commons.Style.font.body
                     selectByMouse: true
+                    onActiveFocusChanged: if (!activeFocus) root.selectedTask = -1
+                    onTextEdited: root.selectedTask = -1
                     onAccepted: root.addTask()
+                    Keys.onPressed: function(event) {
+                        if (event.key === Qt.Key_Up || event.key === Qt.Key_Down) {
+                            root.moveSelection(event.key === Qt.Key_Up ? -1 : 1)
+                            event.accepted = true
+                            return
+                        }
+                        const task = root.tasks[root.selectedTask]
+                        if (!task) return
+                        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                            if (!event.isAutoRepeat) root.updateTask(root.selectedTask, task.title, !task.done)
+                            event.accepted = true
+                        } else if (event.key === Qt.Key_Backspace) {
+                            if (!event.isAutoRepeat) root.deleteTask(root.selectedTask, true)
+                            event.accepted = true
+                        }
+                    }
                     background: Rectangle {
                         radius: root.unit / 2
                         color: Commons.Color.menu.selectedBackground
