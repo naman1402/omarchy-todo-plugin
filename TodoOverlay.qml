@@ -16,6 +16,8 @@ Item {
     property int tab: 0
     property var adding: null
     property var deletion: null
+    property var lastDeleted: null
+    property bool restoring: false
     property int selectedTask: -1
     property date today: new Date()
     property date date: today
@@ -78,9 +80,21 @@ Item {
     function deleteTask(index, viaKeyboard) {
         if (!store.writable) return
         const next = tasks.slice()
-        next.splice(index, 1)
-        deletion = { index: index, period: period, viaKeyboard: viaKeyboard }
+        const task = next.splice(index, 1)[0]
+        if (!task) return
+        deletion = { index: index, period: period, task: task, viaKeyboard: viaKeyboard }
         store.save(period, next)
+    }
+
+    function handleUndo(event, editingText) {
+        if (editingText || !lastDeleted || !event.matches(StandardKey.Undo)) return
+        event.accepted = true
+        if (event.isAutoRepeat || !store.writable) return
+        const deleted = lastDeleted
+        const next = (store.lists[deleted.period] || []).slice()
+        next.splice(deleted.index, 0, deleted.task)
+        restoring = true
+        store.save(deleted.period, next)
     }
 
     function selectTask(index) {
@@ -144,8 +158,15 @@ Item {
         onListsChanged: {
             if (root.adding !== null && composer.text === root.adding) composer.clear()
             root.adding = null
+            if (root.restoring) {
+                const restored = root.lastDeleted
+                root.lastDeleted = null
+                if (restored.period === root.period && composer.activeFocus && !composer.text)
+                    root.selectTask(restored.index)
+            }
             if (root.deletion) {
                 const deleted = root.deletion
+                root.lastDeleted = deleted
                 Qt.callLater(() => root.focusAfterDelete(deleted))
             }
         }
@@ -153,6 +174,7 @@ Item {
             if (store.pending !== null) return
             root.adding = null
             root.deletion = null
+            root.restoring = false
         }
     }
     component Action: Controls.Button {
@@ -202,6 +224,7 @@ Item {
                 anchors.margins: root.unit * 3
                 spacing: root.unit
                 Keys.onEscapePressed: root.dismiss()
+                Keys.onPressed: event => root.handleUndo(event, false)
 
                 RowLayout {
                     Layout.fillWidth: true
@@ -362,6 +385,7 @@ Item {
                                 color: row.titleColor
                             }
                             Keys.onPressed: function(event) {
+                                root.handleUndo(event, canUndo)
                                 // A held key can outlive the row it just deleted.
                                 if (event.key === Qt.Key_Backspace && event.isAutoRepeat
                                     && text === row.taskTitle)
@@ -403,6 +427,8 @@ Item {
                     onTextEdited: root.selectedTask = -1
                     onAccepted: root.addTask()
                     Keys.onPressed: function(event) {
+                        root.handleUndo(event, canUndo)
+                        if (event.accepted) return
                         if (text.length) return
                         if (event.key === Qt.Key_Up || event.key === Qt.Key_Down) {
                             root.moveSelection(event.key === Qt.Key_Up ? -1 : 1)

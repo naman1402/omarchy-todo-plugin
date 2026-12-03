@@ -16,6 +16,8 @@ From the empty new-task field, Up selects the last task and Down selects the fir
 Use Up and Down to move the highlight, Enter to toggle completion, and
 Backspace to delete the selected task. Moving past the end of the list
 returns to the new-task field. Click a title to edit its text.
+Ctrl+Z restores the last deleted task to its original period. While editing
+text, Ctrl+Z first undoes the text edit.
 
 Set the bar icon to an emoji or glyph with:
 
