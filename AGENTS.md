@@ -34,7 +34,8 @@ The long-term intent is to publish the plugin in the Omarchy plugin marketplace.
 
 - `manifest.json` registers `io.github.naman1402.todo` as a bar widget and an
   overlay. `BarWidget.qml` toggles it through shell IPC. `TodoOverlay.qml`
-  owns the layout and actions, `TodoStore.qml` persists the lists atomically,
+  owns the layout and actions and updates rows in place so edits preserve
+  keyboard focus. `TodoStore.qml` serializes the small local file atomically,
   and `Periods.js` handles local calendar arithmetic.
 - `README.md` has local install and manual smoke steps. Run
   `node --test tests/periods.test.cjs` for calendar boundary coverage.

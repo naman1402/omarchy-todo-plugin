@@ -36,6 +36,8 @@ Item {
         id: file
         path: root.directoryReady ? root.directory + "/tasks.json" : ""
         atomicWrites: true
+        // shortcut: serialize the small local file on the UI thread; use an async queue if writes become slow.
+        blockWrites: true
         printErrors: false
         onLoaded: {
             try {

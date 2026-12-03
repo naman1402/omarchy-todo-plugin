@@ -14,7 +14,7 @@ Item {
     property bool opened: false
     property ShellScreen output: null
     property int tab: 0
-    property bool adding: false
+    property var adding: null
     property var deletion: null
     property int selectedTask: -1
     property date today: new Date()
@@ -26,6 +26,7 @@ Item {
     readonly property color quiet: Qt.alpha(ink, 0.65)
     readonly property int unit: Commons.Style.space(8)
     onSelectedTaskChanged: syncSelection()
+    onTasksChanged: syncRows()
     onPeriodChanged: {
         selectedTask = -1
         list.positionViewAtBeginning()
@@ -63,7 +64,7 @@ Item {
     function addTask() {
         const title = composer.text.trim()
         if (!title || !store.writable) return
-        adding = true
+        adding = composer.text
         store.save(period, tasks.concat({ title: title, done: false }))
     }
 
@@ -92,6 +93,23 @@ Item {
         if (selectedTask >= 0) list.positionViewAtIndex(selectedTask, ListView.Contain)
     }
 
+    function syncRows() {
+        if (!rows) return
+        // Keep the pressed or focused control alive when a title saves.
+        for (let i = 0; i < tasks.length; i++) {
+            const task = tasks[i]
+            if (i >= rows.count) {
+                rows.append({ taskTitle: task.title, taskDone: task.done })
+                continue
+            }
+            const row = rows.get(i)
+            if (row.taskTitle !== task.title) rows.setProperty(i, "taskTitle", task.title)
+            if (row.taskDone !== task.done) rows.setProperty(i, "taskDone", task.done)
+        }
+        if (rows.count > tasks.length) rows.remove(tasks.length, rows.count - tasks.length)
+        Qt.callLater(root.syncSelection)
+    }
+
     function moveSelection(step) {
         if (selectedTask < 0) selectTask(step < 0 ? tasks.length - 1 : 0)
         else selectTask(selectedTask + step)
@@ -116,11 +134,16 @@ Item {
         else composer.forceActiveFocus()
     }
 
+    ListModel {
+        id: rows
+        Component.onCompleted: root.syncRows()
+    }
+
     TodoStore {
         id: store
         onListsChanged: {
-            if (root.adding) composer.clear()
-            root.adding = false
+            if (root.adding !== null && composer.text === root.adding) composer.clear()
+            root.adding = null
             if (root.deletion) {
                 const deleted = root.deletion
                 Qt.callLater(() => root.focusAfterDelete(deleted))
@@ -128,7 +151,7 @@ Item {
         }
         onPendingChanged: {
             if (store.pending !== null) return
-            root.adding = false
+            root.adding = null
             root.deletion = null
         }
     }
@@ -251,10 +274,8 @@ Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true
-                    model: root.tasks
+                    model: rows
                     currentIndex: -1
-                    // Replacing the task array resets ListView's current index.
-                    onModelChanged: Qt.callLater(root.syncSelection)
                     highlightMoveDuration: 0
                     highlightResizeDuration: 0
                     highlight: Rectangle {
@@ -277,19 +298,20 @@ Item {
                     delegate: RowLayout {
                         id: row
                         required property int index
-                        required property var modelData
-                        readonly property color titleColor: modelData.done ? root.quiet : root.ink
+                        required property string taskTitle
+                        required property bool taskDone
+                        readonly property color titleColor: taskDone ? root.quiet : root.ink
                         width: list.width - root.unit
                         spacing: root.unit
                         function focusTitle() { titleField.forceActiveFocus() }
 
                         Controls.CheckBox {
                             id: checkbox
-                            checked: row.modelData.done
-                            enabled: store.writable
-                            Accessible.name: row.modelData.title
+                            checked: row.taskDone
+                            enabled: store.loaded
+                            Accessible.name: row.taskTitle
                             nextCheckState: function() { return checkState }
-                            onClicked: root.updateTask(row.index, row.modelData.title, !row.modelData.done)
+                            onClicked: root.updateTask(row.index, row.taskTitle, !row.taskDone)
                             indicator: Rectangle {
                                 x: checkbox.leftPadding
                                 y: (checkbox.height - height) / 2
@@ -313,12 +335,12 @@ Item {
                             id: titleField
                             Layout.fillWidth: true
                             Layout.minimumWidth: 0
-                            text: row.modelData.title
+                            text: row.taskTitle
                             color: activeFocus ? row.titleColor : "transparent"
                             font.family: Commons.Style.font.family
                             font.pixelSize: Commons.Style.font.body
-                            font.strikeout: row.modelData.done
-                            readOnly: !store.writable
+                            font.strikeout: row.taskDone
+                            readOnly: !store.loaded
                             autoScroll: activeFocus
                             clip: true
                             Accessible.name: "Edit task"
@@ -333,7 +355,7 @@ Item {
                                 anchors.rightMargin: titleField.rightPadding
                                 verticalAlignment: Text.AlignVCenter
                                 visible: !titleField.activeFocus
-                                text: row.modelData.title
+                                text: row.taskTitle
                                 textFormat: Text.PlainText
                                 elide: Text.ElideRight
                                 font: titleField.font
@@ -342,15 +364,15 @@ Item {
                             Keys.onPressed: function(event) {
                                 // A held key can outlive the row it just deleted.
                                 if (event.key === Qt.Key_Backspace && event.isAutoRepeat
-                                    && text === row.modelData.title)
+                                    && text === row.taskTitle)
                                     event.accepted = true
                             }
                             onTextEdited: if (!text.trim()) root.deleteTask(row.index, false)
                             onEditingFinished: {
                                 const title = text.trim()
-                                if (title && title !== row.modelData.title)
-                                    root.updateTask(row.index, title, row.modelData.done)
-                                text = Qt.binding(() => row.modelData.title)
+                                if (title && title !== row.taskTitle)
+                                    root.updateTask(row.index, title, row.taskDone)
+                                text = Qt.binding(() => row.taskTitle)
                             }
                         }
 
@@ -371,7 +393,7 @@ Item {
                     placeholderText: "Add a task…"
                     Accessible.name: root.tasks[root.selectedTask]
                         ? "Selected task: " + root.tasks[root.selectedTask].title : "New task"
-                    readOnly: !store.writable
+                    readOnly: !store.loaded
                     color: root.ink
                     placeholderTextColor: root.quiet
                     font.family: Commons.Style.font.family
