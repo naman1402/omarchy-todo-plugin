@@ -13,7 +13,7 @@ The long-term intent is to publish the plugin in the Omarchy plugin marketplace.
 - A configurable bar icon defaults to 📋 and opens a native overlay centered
   on the focused display. The shell owns the overlay lifecycle and a single
   instance owns task state. The layout uses Omarchy theme colors and square
-  checkboxes.
+  checkboxes. Escape or clicking outside closes the overlay.
 - Daily opens on today and labels each day by weekday. Weekly shows a
   Monday–Sunday range. Monthly shows the month and year. Each tab has
   previous/next controls and highlights the current period. Daily navigation

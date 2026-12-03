@@ -246,7 +246,6 @@ Item {
                         }
                     }
                     Item { Layout.fillWidth: true }
-                    Action { text: "×"; Accessible.name: "Close todos"; onClicked: root.dismiss() }
                 }
 
                 Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Qt.alpha(root.ink, 0.15) }
