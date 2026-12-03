@@ -55,7 +55,7 @@ Set the bar icon to an emoji or glyph.
 omarchy bar set io.github.naman1402.todo icon '📋'
 ```
 
-To open the panel from anywhere, add an available shortcut to
+To open the panel with the keyboard, add an available shortcut to
 `~/.config/hypr/bindings.lua`. This example uses **Super + Alt + T**.
 
 ```lua
@@ -64,7 +64,8 @@ o.bind("SUPER + ALT + T", "Toggle Todos", "omarchy-shell shell toggle io.github.
 
 Run `hyprctl reload` and `hyprctl configerrors` to check the binding.
 The command toggles the same panel as the bar icon and can also be run directly
-from a terminal.
+from a terminal. On Omarchy 4.5, use a workspace without a fullscreen window
+so the panel can receive keyboard input.
 
 ## Data and removal
 
