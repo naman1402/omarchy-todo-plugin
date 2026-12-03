@@ -7,17 +7,21 @@ is `naman1402`; the repository is `omarchy-todo-plugin` and must remain private
 until the owner explicitly requests publication.
 
 The long-term intent is to publish the plugin in the Omarchy plugin marketplace.
-This initial commit establishes the local and GitHub repository only. Discuss
-the workflow and agree on behavior before implementing the plugin.
 
-## Workflow to discuss
+## First prototype
 
-- A small panel accessible from the top bar for adding, editing, deleting, and
-  checking off tasks.
-- Organizing tasks across multiple days, with daily, weekly, and monthly options.
-- A simple Notion-like experience; this does not imply Notion API integration.
-- Decide storage, history, recurrence, navigation, and keyboard behavior with the
-  owner. These are open design questions, not settled implementation choices.
+- A checklist icon in the bar opens a native overlay centered on the focused
+  display. The shell owns the overlay lifecycle and a single instance owns task
+  state. The layout uses Omarchy theme colors and square checkboxes.
+- Daily opens on today and labels each day by weekday. Weekly shows a
+  Monday–Sunday range. Monthly shows the month and year. Each tab has
+  previous/next controls and a way back to the current period.
+- Each period has its own list keyed by its local calendar start date. Add,
+  edit, check off, and delete tasks. Save to local JSON under XDG state so past
+  and future lists survive closing the overlay or restarting the shell.
+- Recurrence, carry-over, and synchronization are later design questions.
+- Commit at meaningful milestones and update this file as behavior and
+  verification change.
 
 ## Development guidance
 
