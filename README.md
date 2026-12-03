@@ -1,13 +1,20 @@
 # Todos for Omarchy
 
-An early prototype of a local checklist in the Omarchy bar. Click the
-checkmark icon to open a centered panel on the focused display. Pick Daily,
-Weekly, or Monthly, then use the arrows to move between periods or the button
-under the heading to jump back to the current one.
+An early prototype of a local checklist in the Omarchy bar. Click 📋 to open
+a centered panel on the focused display. Pick Daily, Weekly, or Monthly and
+use the arrows to move between periods. The panel opens on the current day.
 
-Enter adds a task. Click a checkbox to complete it, click its title to edit
-it, and use × on the row to delete it. Escape or a click outside closes the panel.
+Type a task and press Enter to add it. Click a checkbox to complete it and
+click its title to edit it. Erase the title to delete the task. Focus moves to
+the next row, or to the new-task field if that was the last row.
+Escape or a click outside closes the panel.
 Each day, Monday–Sunday week, and month has a separate checklist.
+
+Set the bar icon to an emoji or glyph with:
+
+```bash
+omarchy bar set io.github.naman1402.todo icon '📝'
+```
 
 ## Try locally
 

@@ -12,7 +12,7 @@ Ui.BarWidget {
         id: button
         anchors.fill: parent
         bar: root.bar
-        text: "󰄬"
+        text: String(root.setting("icon", "📋")).trim() || "📋"
         tooltipText: "Todos"
         onPressed: function(buttonCode) {
             if (buttonCode === Qt.LeftButton)

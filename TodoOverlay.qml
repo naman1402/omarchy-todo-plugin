@@ -15,11 +15,11 @@ Item {
     property ShellScreen output: null
     property int tab: 0
     property bool adding: false
+    property var deletion: null
     property date today: new Date()
     property date date: today
     readonly property string period: Periods.key(date, tab)
     readonly property var tasks: store.lists[period] || []
-    readonly property bool isCurrent: period === Periods.key(today, tab)
     readonly property color ink: Commons.Color.menu.text
     readonly property color quiet: Qt.alpha(ink, 0.65)
     readonly property int unit: Commons.Style.space(8)
@@ -67,13 +67,43 @@ Item {
         store.save(period, next)
     }
 
+    function deleteTask(index) {
+        if (!store.writable) return
+        const next = tasks.slice()
+        next.splice(index, 1)
+        deletion = { index: index, period: period }
+        store.save(period, next)
+    }
+
+    function focusAfterDelete(index, savedPeriod) {
+        if (!opened || period !== savedPeriod) return
+        if (index >= tasks.length) {
+            composer.forceActiveFocus()
+            return
+        }
+        list.forceLayout()
+        list.positionViewAtIndex(index, ListView.Contain)
+        list.forceLayout()
+        const row = list.itemAtIndex(index)
+        if (row) row.focusTitle()
+        else composer.forceActiveFocus()
+    }
+
     TodoStore {
         id: store
         onListsChanged: {
             if (root.adding) composer.clear()
             root.adding = false
+            if (root.deletion) {
+                const deleted = root.deletion
+                Qt.callLater(() => root.focusAfterDelete(deleted.index, deleted.period))
+            }
         }
-        onPendingChanged: if (store.pending === null) root.adding = false
+        onPendingChanged: {
+            if (store.pending !== null) return
+            root.adding = false
+            root.deletion = null
+        }
     }
     component Action: Controls.Button {
         id: action
@@ -171,16 +201,6 @@ Item {
                     }
                 }
 
-                Action {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: ["Today", "This week", "This month"][root.tab]
-                    enabled: !root.isCurrent
-                    onClicked: {
-                        root.today = new Date()
-                        root.date = root.today
-                    }
-                }
-
                 ListView {
                     id: list
                     Layout.fillWidth: true
@@ -204,6 +224,7 @@ Item {
                         required property var modelData
                         width: list.width - root.unit
                         spacing: root.unit
+                        function focusTitle() { titleField.forceActiveFocus() }
 
                         Controls.CheckBox {
                             id: checkbox
@@ -232,6 +253,7 @@ Item {
                         }
 
                         Controls.TextField {
+                            id: titleField
                             Layout.fillWidth: true
                             text: row.modelData.title
                             color: row.modelData.done ? root.quiet : root.ink
@@ -243,8 +265,9 @@ Item {
                             selectByMouse: true
                             background: Rectangle {
                                 radius: root.unit / 2
-                                color: parent.activeFocus ? Commons.Color.menu.selectedBackground : "transparent"
+                                color: titleField.activeFocus ? Commons.Color.menu.selectedBackground : "transparent"
                             }
+                            onTextEdited: if (!text.trim()) root.deleteTask(row.index)
                             onEditingFinished: {
                                 const title = text.trim()
                                 if (title && title !== row.modelData.title)
@@ -253,16 +276,6 @@ Item {
                             }
                         }
 
-                        Action {
-                            text: "×"
-                            Accessible.name: "Delete " + row.modelData.title
-                            enabled: store.writable
-                            onClicked: {
-                                const next = root.tasks.slice()
-                                next.splice(row.index, 1)
-                                store.save(root.period, next)
-                            }
-                        }
                     }
                 }
 
@@ -274,30 +287,22 @@ Item {
                     wrapMode: Text.Wrap
                 }
 
-                RowLayout {
+                Controls.TextField {
+                    id: composer
                     Layout.fillWidth: true
-                    Controls.TextField {
-                        id: composer
-                        Layout.fillWidth: true
-                        placeholderText: "Add a task…"
-                        Accessible.name: "New task"
-                        readOnly: !store.writable
-                        color: root.ink
-                        placeholderTextColor: root.quiet
-                        font.family: Commons.Style.font.family
-                        font.pixelSize: Commons.Style.font.body
-                        selectByMouse: true
-                        onAccepted: root.addTask()
-                        background: Rectangle {
-                            radius: root.unit / 2
-                            color: Commons.Color.menu.selectedBackground
-                            border.color: composer.activeFocus ? Commons.Color.accent : "transparent"
-                        }
-                    }
-                    Action {
-                        text: "Add"
-                        enabled: store.writable && composer.text.trim().length > 0
-                        onClicked: root.addTask()
+                    placeholderText: "Add a task…"
+                    Accessible.name: "New task"
+                    readOnly: !store.writable
+                    color: root.ink
+                    placeholderTextColor: root.quiet
+                    font.family: Commons.Style.font.family
+                    font.pixelSize: Commons.Style.font.body
+                    selectByMouse: true
+                    onAccepted: root.addTask()
+                    background: Rectangle {
+                        radius: root.unit / 2
+                        color: Commons.Color.menu.selectedBackground
+                        border.color: composer.activeFocus ? Commons.Color.accent : "transparent"
                     }
                 }
             }
