@@ -80,3 +80,7 @@ UI edits, copy the plugin files again and rescan. If the shell keeps using an
 old QML component after a loader error, run `omarchy restart shell`. Try adding
 tasks on two days, toggling a checkbox, deleting and undoing a task, and
 reopening the overlay to check that the lists persist.
+
+## License
+
+[MIT](LICENSE)

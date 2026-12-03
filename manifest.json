@@ -4,6 +4,7 @@
   "name": "Todos",
   "version": "0.2.0",
   "author": "naman1402",
+  "license": "MIT",
   "description": "A centered checklist for daily, weekly, and monthly tasks.",
   "kinds": ["bar-widget", "overlay"],
   "entryPoints": {
