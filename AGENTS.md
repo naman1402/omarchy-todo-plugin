@@ -23,6 +23,18 @@ The long-term intent is to publish the plugin in the Omarchy plugin marketplace.
 - Commit at meaningful milestones and update this file as behavior and
   verification change.
 
+## Current code and checks
+
+- `manifest.json` registers `io.github.naman1402.todo` as a bar widget and an
+  overlay. `BarWidget.qml` toggles it through shell IPC. `TodoOverlay.qml`
+  owns the layout and actions, `TodoStore.qml` persists the lists atomically,
+  and `Periods.js` handles local calendar arithmetic.
+- `README.md` has local install and manual smoke steps. Run
+  `node --test tests/periods.test.cjs` for calendar boundary coverage.
+- Verify runtime behavior after changing QML. Omarchy 4.0.2 loaded the overlay
+  and saved a task. Standalone Qt linting cannot fully resolve Quickshell
+  dynamic types or Omarchy theme properties.
+
 ## Development guidance
 
 - Use the Omarchy skill when configuring the installed desktop or testing there.
