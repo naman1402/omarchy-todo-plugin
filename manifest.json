@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.naman1402.todo",
+  "name": "Todos",
+  "version": "0.1.0",
+  "author": "naman1402",
+  "description": "A centered checklist for daily, weekly, and monthly tasks.",
+  "kinds": ["bar-widget", "overlay"],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml",
+    "overlay": "TodoOverlay.qml"
+  },
+  "keepLoaded": true,
+  "barWidget": {
+    "displayName": "Todos",
+    "category": "Productivity",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
