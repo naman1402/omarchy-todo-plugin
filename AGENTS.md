@@ -49,8 +49,12 @@ The long-term intent is to publish the plugin in the Omarchy plugin marketplace.
 - Verify runtime behavior after changing QML. On Omarchy 4.0.2, the overlay
   highlighted the current day, week, and month and stopped at Monday and
   Sunday. The live keyboard check covered adding, selecting, toggling,
-  deleting, and moving selection to the next row. Standalone Qt linting
-  cannot fully resolve Quickshell dynamic types or Omarchy theme properties.
+  deleting, and moving selection to the next row. On Omarchy 4.5.0 with
+  Quickshell 0.3.2, the isolated keyboard check also covered tab and period
+  navigation, restoring a deleted row with Ctrl+Z immediately after adding
+  tasks, and reloading saved tasks after a shell restart. Standalone Qt
+  linting cannot fully resolve Quickshell dynamic types or Omarchy theme
+  properties.
 
 ## Development guidance
 

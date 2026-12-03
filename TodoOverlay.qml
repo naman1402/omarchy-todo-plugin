@@ -185,7 +185,8 @@ Item {
     TodoStore {
         id: store
         onListsChanged: {
-            if (root.adding !== null && composer.text === root.adding) composer.clear()
+            // A submitted draft must leave no text undo history.
+            if (root.adding !== null && composer.text === root.adding) composer.text = ""
             root.adding = null
             if (root.restoring) {
                 const restored = root.lastDeleted

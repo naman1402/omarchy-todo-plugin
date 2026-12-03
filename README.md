@@ -45,7 +45,7 @@ omarchy plugin enable io.github.naman1402.todo --section right
 ```
 
 The plugin uses Omarchy's Quickshell shell, Hyprland, and `mkdir` from
-coreutils. It has been exercised on Omarchy 4.0.2.
+coreutils. It has been tested on Omarchy 4.0.2 and 4.5.0.
 
 ## Customize the launcher
 
